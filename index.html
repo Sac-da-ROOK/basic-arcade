@@ -1,0 +1,1655 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Neon Arcade Suite</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Press+Start+2P&display=swap');
+    
+    * { box-sizing: border-box; }
+    
+    html, body { 
+      height: 100%;
+      margin: 0; 
+      overflow: hidden;
+    }
+    
+    body {
+      font-family: 'Orbitron', sans-serif;
+      background: linear-gradient(135deg, #0a0a0f 0%, #1a0a2e 50%, #0f0f1a 100%);
+      transition: background 0.5s ease, color 0.5s ease;
+      color: #ffffff;
+    }
+    
+    /* Brighter Light Mode Overrides */
+    body.light-mode {
+      background: #ffffff; /* Ultra bright white */
+      color: #111111;
+    }
+    
+    .neon-text {
+      text-shadow: 
+        0 0 5px currentColor,
+        0 0 10px currentColor,
+        0 0 20px currentColor,
+        0 0 40px currentColor;
+    }
+    
+    body.light-mode .neon-text {
+      text-shadow: none; /* Removed shadow for cleaner light mode look */
+      font-weight: 900;
+    }
+
+    body.light-mode .text-cyan-400 { color: #008b8b; }
+    body.light-mode .text-green-400 { color: #228b22; }
+    body.light-mode .text-red-400 { color: #b22222; }
+    body.light-mode .text-yellow-400 { color: #b8860b; }
+    body.light-mode .text-blue-400 { color: #27408b; }
+    body.light-mode .text-purple-400 { color: #800080; }
+    body.light-mode .text-pink-400 { color: #c71585; }
+    body.light-mode .text-gray-400 { color: #555555; }
+    body.light-mode .text-white { color: #000000; }
+    
+    .neon-box {
+      box-shadow: 
+        0 0 5px currentColor,
+        0 0 10px currentColor,
+        0 0 20px currentColor,
+        inset 0 0 5px currentColor;
+    }
+    
+    .arcade-btn {
+      font-family: 'Press Start 2P', cursive;
+      background: linear-gradient(180deg, #2a2a4a 0%, #1a1a2e 100%);
+      border: 2px solid;
+      transition: all 0.2s ease;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: inherit;
+    }
+
+    body.light-mode .arcade-btn {
+      background: linear-gradient(180deg, #f0f0f0 0%, #e0e0e0 100%);
+      border-color: #333 !important;
+    }
+    
+    .arcade-btn:hover {
+      transform: scale(1.05);
+      filter: brightness(1.3);
+    }
+    
+    body.light-mode .arcade-btn:hover {
+      filter: brightness(0.9);
+    }
+
+    .arcade-btn:active {
+      transform: scale(0.98);
+    }
+    
+    .game-card {
+      background: rgba(20, 10, 40, 0.8);
+      border: 2px solid;
+      backdrop-filter: blur(10px);
+      transition: all 0.3s ease;
+    }
+    
+    body.light-mode .game-card {
+      background: #ffffff; /* Stark white cards */
+      border-color: #ccc !important;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    
+    .game-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 
+        0 0 20px currentColor,
+        0 0 40px currentColor;
+    }
+
+    body.light-mode .game-card:hover {
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+    
+    .modal-overlay {
+      background: rgba(0, 0, 0, 0.9);
+      backdrop-filter: blur(5px);
+    }
+
+    body.light-mode .modal-overlay {
+      background: rgba(255, 255, 255, 0.8);
+    }
+    
+    .modal-content {
+      background: linear-gradient(180deg, #1a1a2e 0%, #0a0a1a 100%);
+      border: 3px solid;
+    }
+
+    body.light-mode .modal-content {
+      background: #ffffff;
+      border-color: #333 !important;
+      color: #111;
+    }
+    
+    canvas {
+      display: block;
+      background: #0a0a0f;
+      border: 3px solid;
+      border-radius: 5px;
+    }
+    
+    body.light-mode canvas {
+      background: #ffffff;
+      border-color: #333 !important;
+      box-shadow: inset 0 0 10px rgba(0,0,0,0.05);
+    }
+    
+    .slider-neon {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 4px;
+      background: #1a1a2e;
+      outline: none;
+    }
+
+    body.light-mode .slider-neon {
+      background: #e0e0e0;
+    }
+    
+    .slider-neon::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #22d3d1;
+      cursor: pointer;
+      box-shadow: 0 0 10px #22d3d1;
+    }
+
+    body.light-mode .slider-neon::-webkit-slider-thumb {
+      box-shadow: none;
+    }
+    
+    .slider-neon::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #22d3d1;
+      cursor: pointer;
+      border: none;
+      box-shadow: 0 0 10px #22d3d1;
+    }
+    
+    .slider-neon::-moz-range-track {
+      background: transparent;
+      border: none;
+    }
+    
+    .afk-text {
+      font-family: 'Press Start 2P', cursive;
+      font-size: 48px;
+      color: #ff0000;
+      text-shadow: 
+        0 0 10px #ff0000,
+        0 0 20px #ff0000,
+        0 0 40px #ff0000;
+      animation: pulse 0.5s infinite;
+    }
+
+    body.light-mode .afk-text {
+      text-shadow: none;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.8; transform: scale(1.05); }
+    }
+    
+    .high-score {
+      font-family: 'Press Start 2P', cursive;
+      color: #ffd700;
+      text-shadow: 
+        0 0 10px #ffd700,
+        0 0 20px #ffd700;
+    }
+
+    body.light-mode .high-score {
+      color: #d4af37;
+      text-shadow: none;
+    }
+    
+    body.light-mode .bg-gray-900 {
+      background: #f5f5f5;
+      border-color: #ddd;
+    }
+    body.light-mode .text-gray-300 { color: #444; }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full">
+  <div id="app" class="h-full w-full overflow-auto">
+   <div id="main-menu" class="min-h-full flex flex-col items-center justify-center p-4">
+    <h1 id="arcade-title" class="text-4xl md:text-6xl font-black text-cyan-400 neon-text mb-4 text-center mt-8">NEON ARCADE</h1>
+    <p class="text-purple-400 text-sm md:text-lg mb-8 neon-text">Choose Your Challenge</p>
+    <div class="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-6 max-w-4xl w-full px-4 pb-12">
+     <div class="game-card p-4 md:p-6 rounded-xl cursor-pointer text-cyan-400" onclick="showModal('pong')">
+      <div class="text-3xl md:text-5xl mb-2 text-center">🏓</div>
+      <h2 class="text-lg md:text-xl font-bold text-center neon-text">PONG</h2>
+      <p class="text-xs md:text-sm text-cyan-300 text-center mt-2 opacity-70">2P / AI Battle</p>
+      <div class="mt-2 text-center">
+       <span class="high-score text-xs">HI: <span id="pong-high">0</span></span>
+      </div>
+     </div>
+     
+     <div class="game-card p-4 md:p-6 rounded-xl cursor-pointer text-green-400" onclick="showModal('jump')">
+      <div class="text-3xl md:text-5xl mb-2 text-center">🦘</div>
+      <h2 class="text-lg md:text-xl font-bold text-center neon-text">DINO RUN</h2>
+      <p class="text-xs md:text-sm text-green-300 text-center mt-2 opacity-70">Endless Runner</p>
+      <div class="mt-2 text-center">
+       <span class="high-score text-xs">HI: <span id="jump-high">0</span></span>
+      </div>
+     </div>
+     
+     <div class="game-card p-4 md:p-6 rounded-xl cursor-pointer text-red-400" onclick="showModal('dodge')">
+      <div class="text-3xl md:text-5xl mb-2 text-center">💨</div>
+      <h2 class="text-lg md:text-xl font-bold text-center neon-text">DODGE</h2>
+      <p class="text-xs md:text-sm text-red-300 text-center mt-2 opacity-70">Survival Mode</p>
+      <div class="mt-2 text-center">
+       <span class="high-score text-xs">HI: <span id="dodge-high">0</span></span>
+      </div>
+     </div>
+     
+     <div class="game-card p-4 md:p-6 rounded-xl cursor-pointer text-yellow-400" onclick="showModal('drop')">
+      <div class="text-3xl md:text-5xl mb-2 text-center">📦</div>
+       <h2 class="text-lg md:text-xl font-bold text-center neon-text">DROP</h2>
+      <p class="text-xs md:text-sm text-yellow-300 text-center mt-2 opacity-70">Stack Master</p>
+      <div class="mt-2 text-center">
+       <span class="high-score text-xs">HI: <span id="drop-high">0</span></span>
+      </div>
+     </div>
+     
+     <div class="game-card p-4 md:p-6 rounded-xl cursor-pointer text-blue-400" onclick="showModal('blocks')">
+      <div class="text-3xl md:text-5xl mb-2 text-center">🎮</div>
+      <h2 class="text-lg md:text-xl font-bold text-center neon-text">BLOCKS</h2>
+       <p class="text-xs md:text-sm text-blue-300 text-center mt-2 opacity-70">Breaker</p>
+      <div class="mt-2 text-center">
+       <span class="high-score text-xs">HI: <span id="blocks-high">0</span></span>
+      </div>
+     </div>
+
+     <div class="game-card p-4 md:p-6 rounded-xl cursor-pointer text-pink-400" onclick="showModal('merge')">
+      <div class="text-3xl md:text-5xl mb-2 text-center">🍉</div>
+      <h2 class="text-lg md:text-xl font-bold text-center neon-text">MERGE</h2>
+       <p class="text-xs md:text-sm text-pink-300 text-center mt-2 opacity-70">Suika Style</p>
+      <div class="mt-2 text-center">
+       <span class="high-score text-xs">HI: <span id="merge-high">0</span></span>
+      </div>
+     </div>
+    </div>
+    
+    <button onclick="resetAllScores()" class="arcade-btn text-gray-400 border-gray-600 px-4 py-2 rounded mt-4 text-xs"> Reset All Scores </button>
+    <p class="text-gray-500 text-xs mt-8 mb-4 italic">🎮 Keep setting those high scores! 🎮</p>
+    
+    <div class="mt-4 w-full max-w-2xl px-4 space-y-3 mb-10">
+     <div class="bg-gray-900 rounded-lg p-4 border border-gray-700">
+      <p class="text-gray-300 text-xs mb-3">Switch your vibe:</p>
+      <div class="flex items-center gap-3">
+       <label class="text-gray-400 text-sm">Theme:</label> 
+       <button onclick="toggleTheme('dark')" id="dark-mode-btn" class="arcade-btn text-cyan-400 border-cyan-400 px-3 py-1 rounded text-xs">🌙 Dark</button> 
+       <button onclick="toggleTheme('light')" id="light-mode-btn" class="arcade-btn text-gray-400 border-gray-600 px-3 py-1 rounded text-xs">☀️ Light</button>
+      </div>
+     </div>
+    </div>
+   </div>
+
+   <div id="game-container" class="hidden h-full flex flex-col items-center justify-center p-2">
+    <div id="game-header" class="w-full max-w-3xl flex justify-between items-center mb-2 px-2">
+     <button onclick="backToMenu()" class="arcade-btn text-cyan-400 border-cyan-400 px-3 py-1 rounded text-xs"> ← MENU </button>
+     <div id="game-score" class="text-xl md:text-2xl font-bold text-white neon-text"></div>
+     <div id="game-info" class="text-xs md:text-sm text-purple-400"></div>
+    </div>
+    <canvas id="gameCanvas"></canvas>
+    <div id="game-controls" class="mt-2 text-xs text-gray-400 text-center"></div>
+    
+    <div id="evolution-wheel" class="hidden mt-4 bg-pink-900/20 p-2 md:p-3 rounded-xl border border-pink-500/50 flex-wrap justify-center items-center gap-1 md:gap-2 text-lg md:text-2xl shadow-lg shadow-pink-500/20 max-w-3xl w-full">
+        <p class="w-full text-center text-pink-400 text-[10px] uppercase font-bold tracking-widest mb-1 neon-text">Evolution Chart</p>
+        <span>🍒</span><span class="text-gray-500 text-xs self-center">➔</span>
+        <span>🍓</span><span class="text-gray-500 text-xs self-center">➔</span>
+        <span>🍇</span><span class="text-gray-500 text-xs self-center">➔</span>
+        <span>🍋</span><span class="text-gray-500 text-xs self-center">➔</span>
+        <span>🍊</span><span class="text-gray-500 text-xs self-center">➔</span>
+        <span>🍎</span><span class="text-gray-500 text-xs self-center">➔</span>
+        <span>🍑</span><span class="text-gray-500 text-xs self-center">➔</span>
+        <span>🥥</span><span class="text-gray-500 text-xs self-center">➔</span>
+        <span>🍈</span><span class="text-gray-500 text-xs self-center">➔</span>
+        <span>🍉</span>
+    </div>
+
+    <div id="afk-warning" class="hidden absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 afk-text text-center">
+     AFK DETECTED!<br>
+      WAKE UP!
+    </div>
+   </div>
+
+   <div id="pong-modal" class="hidden fixed inset-0 modal-overlay flex items-center justify-center z-50 p-4">
+    <div class="modal-content border-cyan-400 p-6 rounded-xl max-w-md w-full">
+     <h2 class="text-2xl font-bold text-cyan-400 neon-text mb-6 text-center">PONG SETUP</h2>
+     <div class="mb-4">
+      <label class="text-cyan-300 text-sm block mb-2">Game Mode</label>
+      <div class="flex gap-2">
+       <button onclick="setPongMode('2p')" id="pong-2p-btn" class="arcade-btn text-cyan-400 border-cyan-400 px-4 py-2 rounded flex-1 text-xs">2 PLAYER</button> <button onclick="setPongMode('ai')" id="pong-ai-btn" class="arcade-btn text-gray-400 border-gray-600 px-4 py-2 rounded flex-1 text-xs">VS AI</button>
+      </div>
+     </div>
+     <div id="ai-settings" class="mb-4 hidden">
+      <label class="text-cyan-300 text-sm block mb-2">AI Difficulty</label> <select id="ai-difficulty" class="w-full bg-gray-900 text-cyan-400 border-2 border-cyan-600 rounded p-2"> <option value="easy">Easy - Sleepy Bot</option> <option value="medium">Medium - Competent</option> <option value="hard">Hard - Aggressive</option> <option value="insane">Insane - Lightning</option> <option value="god">GOD MODE - Impossible</option> </select>
+     </div>
+     <div class="mb-6">
+      <label class="text-cyan-300 text-sm block mb-2">Win Score</label> <input type="number" id="pong-win-limit" min="3" max="200" value="5" class="w-full bg-gray-900 text-cyan-400 border-2 border-cyan-600 rounded p-2">
+      <p id="pong-error" class="text-red-400 text-xs mt-2 hidden">ERROR: Bro, your IQ could never get to 100, how would you score THAT much</p>
+     </div>
+     <div class="flex gap-4">
+      <button onclick="hideModal('pong')" class="arcade-btn text-gray-400 border-gray-600 px-4 py-3 rounded flex-1 text-xs">CANCEL</button> <button onclick="startPong()" class="arcade-btn text-cyan-400 border-cyan-400 px-4 py-3 rounded flex-1 text-xs">START!</button>
+     </div>
+    </div>
+   </div>
+   
+   <div id="jump-modal" class="hidden fixed inset-0 modal-overlay flex items-center justify-center z-50 p-4">
+    <div class="modal-content border-green-400 p-6 rounded-xl max-w-md w-full">
+     <h2 class="text-2xl font-bold text-green-400 neon-text mb-6 text-center">JUMP SETUP</h2>
+     <div class="mb-6">
+      <label class="text-green-300 text-sm block mb-2">Starting Speed: <span id="jump-speed-display">Normal</span></label> <input type="range" id="jump-speed" min="1" max="3" value="2" class="slider-neon w-full" style="accent-color: #4ade80" oninput="document.getElementById('jump-speed-display').textContent = ['Slow','Normal','Fast'][this.value-1]">
+     </div>
+     <div class="flex gap-4">
+       <button onclick="hideModal('jump')" class="arcade-btn text-gray-400 border-gray-600 px-4 py-3 rounded flex-1 text-xs">CANCEL</button> <button onclick="startJump()" class="arcade-btn text-green-400 border-green-400 px-4 py-3 rounded flex-1 text-xs">START!</button>
+     </div>
+    </div>
+   </div>
+   
+   <div id="dodge-modal" class="hidden fixed inset-0 modal-overlay flex items-center justify-center z-50 p-4">
+    <div class="modal-content border-red-400 p-6 rounded-xl max-w-md w-full">
+     <h2 class="text-2xl font-bold text-red-400 neon-text mb-6 text-center">DODGE SETUP</h2>
+     <div class="mb-6">
+      <label class="text-red-300 text-sm block mb-2">Hazard Frequency: <span id="dodge-freq-display">Normal</span></label> <input type="range" id="dodge-frequency" min="1" max="5" value="3" class="slider-neon w-full" style="accent-color: #f87171" oninput="document.getElementById('dodge-freq-display').textContent = ['Chill','Easy','Normal','Intense','CHAOS'][this.value-1]">
+     </div>
+     <div class="mb-6">
+      <label class="text-red-300 text-sm block mb-2">Player Speed: <span id="dodge-speed-display">Normal</span></label> <input type="range" id="dodge-player-speed" min="1" max="3" value="2" class="slider-neon w-full" style="accent-color: #f87171" oninput="document.getElementById('dodge-speed-display').textContent = ['Slow','Normal','Fast'][this.value-1]">
+     </div>
+     <div class="flex gap-4">
+      <button onclick="hideModal('dodge')" class="arcade-btn text-gray-400 border-gray-600 px-4 py-3 rounded flex-1 text-xs">CANCEL</button> <button onclick="startDodge()" class="arcade-btn text-red-400 border-red-400 px-4 py-3 rounded flex-1 text-xs">START!</button>
+     </div>
+    </div>
+   </div>
+   
+   <div id="drop-modal" class="hidden fixed inset-0 modal-overlay flex items-center justify-center z-50 p-4">
+    <div class="modal-content border-yellow-400 p-6 rounded-xl max-w-md w-full">
+     <h2 class="text-2xl font-bold text-yellow-400 neon-text mb-6 text-center">DROP SETUP</h2>
+     <div class="mb-6">
+      <label class="text-yellow-300 text-sm block mb-2">Block Speed: <span id="drop-speed-display">Normal</span></label> <input type="range" id="drop-speed" min="1" max="3" value="2" class="slider-neon w-full" style="accent-color: #facc15" oninput="document.getElementById('drop-speed-display').textContent = ['Slow','Normal','Fast'][this.value-1]">
+     </div>
+     <div class="mb-4 p-3 bg-yellow-900/30 rounded border border-yellow-600">
+      <p class="text-yellow-300 text-xs">🎯 Stack blocks perfectly!</p>
+      <p class="text-yellow-300 text-xs mt-1">❌ Miss = Shrinking blocks!</p>
+     </div>
+     <div class="flex gap-4">
+      <button onclick="hideModal('drop')" class="arcade-btn text-gray-400 border-gray-600 px-4 py-3 rounded flex-1 text-xs">CANCEL</button> <button onclick="startDrop()" class="arcade-btn text-yellow-400 border-yellow-400 px-4 py-3 rounded flex-1 text-xs">START!</button>
+     </div>
+    </div>
+   </div>
+
+   <div id="blocks-modal" class="hidden fixed inset-0 modal-overlay flex items-center justify-center z-50 p-4">
+    <div class="modal-content border-blue-400 p-6 rounded-xl max-w-md w-full">
+      <h2 class="text-2xl font-bold text-blue-400 neon-text mb-6 text-center">BLOCKS SETUP</h2>
+     <div class="mb-6">
+      <label class="text-blue-300 text-sm block mb-2">Difficulty: <span id="blocks-difficulty-display">Normal</span></label> <input type="range" id="blocks-difficulty" min="1" max="3" value="2" class="slider-neon w-full" style="accent-color: #3b82f6" oninput="document.getElementById('blocks-difficulty-display').textContent = ['Easy','Normal','Hard'][this.value-1]">
+     </div>
+     <div class="mb-4 p-3 bg-blue-900/30 rounded border border-blue-600">
+      <p class="text-blue-300 text-xs">🎮 Break all blocks to win!</p>
+      <p class="text-blue-300 text-xs mt-1">⚡ Don't miss the ball!</p>
+     </div>
+     <div class="flex gap-4">
+      <button onclick="hideModal('blocks')" class="arcade-btn text-gray-400 border-gray-600 px-4 py-3 rounded flex-1 text-xs">CANCEL</button> <button onclick="startBlocks()" class="arcade-btn text-blue-400 border-blue-400 px-4 py-3 rounded flex-1 text-xs">START!</button>
+     </div>
+    </div>
+   </div>
+
+   <div id="merge-modal" class="hidden fixed inset-0 modal-overlay flex items-center justify-center z-50 p-4">
+    <div class="modal-content border-pink-400 p-6 rounded-xl max-w-md w-full">
+      <h2 class="text-2xl font-bold text-pink-400 neon-text mb-6 text-center">MERGE SETUP</h2>
+     <div class="mb-4 p-3 bg-pink-900/30 rounded border border-pink-600">
+      <p class="text-pink-300 text-xs text-center">🍉 Combine matching fruits to make bigger ones!</p>
+      <p class="text-pink-300 text-xs mt-2 text-center">❌ Don't let them overflow the top!</p>
+     </div>
+     <div class="flex gap-4 mt-6">
+      <button onclick="hideModal('merge')" class="arcade-btn text-gray-400 border-gray-600 px-4 py-3 rounded flex-1 text-xs">CANCEL</button> <button onclick="startMerge()" class="arcade-btn text-pink-400 border-pink-400 px-4 py-3 rounded flex-1 text-xs">START!</button>
+     </div>
+    </div>
+   </div>
+
+   <div id="gameover-modal" class="hidden fixed inset-0 modal-overlay flex items-center justify-center z-50 p-4">
+    <div id="gameover-content" class="modal-content border-red-400 p-6 rounded-xl max-w-md w-full text-center">
+     <h2 id="gameover-title" class="text-3xl font-bold mb-4 text-red-500">GAME OVER</h2>
+     <p id="gameover-message" class="text-xl text-gray-300 mb-2"></p>
+     <p id="gameover-score" class="text-2xl text-white neon-text mb-2"></p>
+     <p id="gameover-highscore" class="high-score text-lg mb-6"></p>
+     <div class="flex gap-4">
+      <button onclick="backToMenu()" class="arcade-btn text-gray-400 border-gray-600 px-4 py-3 rounded flex-1 text-xs">MENU</button> <button id="retry-btn" class="arcade-btn text-cyan-400 border-cyan-400 px-4 py-3 rounded flex-1 text-xs">RETRY</button>
+     </div>
+    </div>
+   </div>
+  </div>
+
+  <script>
+    // ========== CONFIG & SDK SETUP ==========
+    const defaultConfig = {
+      arcade_title: 'NEON ARCADE',
+      background_color: '#0a0a1a',
+      primary_color: '#22d3d1',
+      text_color: '#ffffff',
+      accent_color: '#a855f7',
+      surface_color: '#1a1a2e'
+    };
+    let config = { ...defaultConfig };
+
+    function onConfigChange(cfg) {
+      config = { ...defaultConfig, ...cfg };
+      document.getElementById('arcade-title').textContent = config.arcade_title;
+    }
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities: (cfg) => ({
+          recolorables: [],
+          borderables: [],
+          fontEditable: undefined,
+          fontSizeable: undefined
+        }),
+        mapToEditPanelValues: (cfg) => new Map([
+          ['arcade_title', cfg.arcade_title || defaultConfig.arcade_title]
+        ])
+      });
+    }
+
+    // ========== GLOBAL STATE ==========
+    let canvas, ctx;
+    let currentGame = null;
+    let animationId = null;
+    let gameRunning = false;
+    let pongMode = '2p';
+    let currentTheme = 'dark';
+    
+    // High scores from localStorage
+    const highScores = {
+      pong: parseInt(localStorage.getItem('neonArcade_pong') || '0'),
+      jump: parseInt(localStorage.getItem('neonArcade_jump') || '0'),
+      dodge: parseInt(localStorage.getItem('neonArcade_dodge') || '0'),
+      drop: parseInt(localStorage.getItem('neonArcade_drop') || '0'),
+      blocks: parseInt(localStorage.getItem('neonArcade_blocks') || '0'),
+      merge: parseInt(localStorage.getItem('neonArcade_merge') || '0')
+    };
+    // Input state
+    const keys = {};
+    let mouseX = 0;
+    
+    // ========== UTILITY FUNCTIONS ==========
+    function randomHSL() {
+      return `hsl(${Math.random() * 360}, ${70 + Math.random() * 30}%, ${50 + Math.random() * 20}%)`;
+    }
+
+    function updateHighScoreDisplay() {
+      document.getElementById('pong-high').textContent = highScores.pong;
+      document.getElementById('jump-high').textContent = highScores.jump;
+      document.getElementById('dodge-high').textContent = highScores.dodge;
+      document.getElementById('drop-high').textContent = highScores.drop;
+      document.getElementById('blocks-high').textContent = highScores.blocks;
+      document.getElementById('merge-high').textContent = highScores.merge;
+    }
+
+    function saveHighScore(game, score) {
+      if (score > highScores[game]) {
+        highScores[game] = score;
+        localStorage.setItem(`neonArcade_${game}`, score.toString());
+        updateHighScoreDisplay();
+        return true;
+      }
+      return false;
+    }
+
+    function resetAllScores() {
+      Object.keys(highScores).forEach(game => {
+        highScores[game] = 0;
+        localStorage.removeItem(`neonArcade_${game}`);
+      });
+      updateHighScoreDisplay();
+    }
+
+    function showAFKWarning() {
+      const afkDiv = document.getElementById('afk-warning');
+      afkDiv.classList.remove('hidden');
+      setTimeout(() => afkDiv.classList.add('hidden'), 2000);
+    }
+
+    function globalGameOver(game, score, message, isAFK = false) {
+      gameRunning = false;
+      if (animationId) {
+        cancelAnimationFrame(animationId);
+        animationId = null;
+      }
+
+      const isNewHigh = saveHighScore(game, score);
+      
+      document.getElementById('gameover-title').textContent = isAFK ? 'AFK DETECTED!' : 'GAME OVER';
+      document.getElementById('gameover-message').textContent = message;
+      document.getElementById('gameover-score').textContent = `Score: ${score}`;
+      document.getElementById('gameover-highscore').textContent = isNewHigh ? '🏆 NEW HIGH SCORE! 🏆' : `Best: ${highScores[game]}`;
+      
+      const content = document.getElementById('gameover-content');
+      content.className = `modal-content p-6 rounded-xl max-w-md w-full text-center ${isAFK ? 'border-red-600 border-4' : 'border-red-400'}`;
+      if (isAFK) {
+        showAFKWarning();
+      }
+      
+      // Set retry button
+      document.getElementById('retry-btn').onclick = () => {
+        hideGameOverModal();
+        switch(game) {
+          case 'pong': startPong(); break;
+          case 'jump': startJump(); break;
+          case 'dodge': startDodge(); break;
+          case 'drop': startDrop(); break;
+          case 'blocks': startBlocks(); break;
+          case 'merge': startMerge(); break;
+        }
+      };
+      
+      document.getElementById('gameover-modal').classList.remove('hidden');
+    }
+
+    function hideGameOverModal() {
+      document.getElementById('gameover-modal').classList.add('hidden');
+    }
+
+    // ========== MODAL FUNCTIONS ==========
+    function showModal(game) {
+      document.getElementById(`${game}-modal`).classList.remove('hidden');
+    }
+
+    function hideModal(game) {
+      document.getElementById(`${game}-modal`).classList.add('hidden');
+    }
+
+    function setPongMode(mode) {
+      pongMode = mode;
+      const btn2p = document.getElementById('pong-2p-btn');
+      const btnAi = document.getElementById('pong-ai-btn');
+      const aiSettings = document.getElementById('ai-settings');
+      
+      if (mode === '2p') {
+        btn2p.className = 'arcade-btn text-cyan-400 border-cyan-400 px-4 py-2 rounded flex-1 text-xs';
+        btnAi.className = 'arcade-btn text-gray-400 border-gray-600 px-4 py-2 rounded flex-1 text-xs';
+        aiSettings.classList.add('hidden');
+      } else {
+        btn2p.className = 'arcade-btn text-gray-400 border-gray-600 px-4 py-2 rounded flex-1 text-xs';
+        btnAi.className = 'arcade-btn text-cyan-400 border-cyan-400 px-4 py-2 rounded flex-1 text-xs';
+        aiSettings.classList.remove('hidden');
+      }
+    }
+
+    function backToMenu() {
+      gameRunning = false;
+      if (animationId) {
+        cancelAnimationFrame(animationId);
+        animationId = null;
+      }
+      currentGame = null;
+      document.getElementById('main-menu').classList.remove('hidden');
+      document.getElementById('game-container').classList.add('hidden');
+      
+      // Hide merge specific UI
+      document.getElementById('evolution-wheel').classList.add('hidden');
+      document.getElementById('evolution-wheel').classList.remove('flex');
+      
+      hideGameOverModal();
+    }
+
+    function setupCanvas(width = 600, height = 400) {
+      canvas = document.getElementById('gameCanvas');
+      const maxWidth = Math.min(window.innerWidth - 32, width);
+      const scale = maxWidth / width;
+      canvas.width = width;
+      canvas.height = height;
+      canvas.style.width = `${width * scale}px`;
+      canvas.style.height = `${height * scale}px`;
+      ctx = canvas.getContext('2d');
+      
+      document.getElementById('main-menu').classList.add('hidden');
+      document.getElementById('game-container').classList.remove('hidden');
+    }
+
+    // ========== PONG GAME ==========
+    let pongState = {};
+    function startPong() {
+      hideModal('pong');
+      
+      const winLimitInput = document.getElementById('pong-win-limit').value;
+      const winLimit = parseInt(winLimitInput);
+      const errorDiv = document.getElementById('pong-error');
+      
+      if (winLimit > 200 || isNaN(winLimit) || winLimit < 3) {
+        errorDiv.classList.remove('hidden');
+        return;
+      }
+      errorDiv.classList.add('hidden');
+      
+      setupCanvas(600, 400);
+      currentGame = 'pong';
+      
+      const aiDiff = document.getElementById('ai-difficulty').value;
+      
+      canvas.style.borderColor = '#22d3d1';
+      const aiSpeeds = { easy: 2, medium: 4, hard: 6, insane: 8, god: 12 };
+      const aiReactions = { easy: 0.3, medium: 0.5, hard: 0.7, insane: 0.9, god: 1.0 };
+      pongState = {
+        mode: pongMode,
+        winLimit: winLimit,
+        aiSpeed: aiSpeeds[aiDiff],
+        aiReaction: aiReactions[aiDiff],
+        paddle1: { x: 20, y: 160, width: 10, height: 80, color: randomHSL() },
+        paddle2: { x: 570, y: 160, width: 10, height: 80, color: randomHSL() },
+        ball: { x: 300, y: 200, vx: 5, vy: 3, radius: 8, color: randomHSL() },
+        score1: 0,
+        score2: 0,
+        paddleSpeed: 8
+      };
+      document.getElementById('game-score').textContent = '0 - 0';
+      document.getElementById('game-info').textContent = pongMode === '2p' ? '2 Player' : `vs AI (${aiDiff})`;
+      document.getElementById('game-controls').textContent = pongMode === '2p' ? 'P1: W/S | P2: ↑/↓' : 'Controls: W/S or ↑/↓';
+      
+      gameRunning = true;
+      pongLoop();
+    }
+
+    function pongLoop() {
+      if (!gameRunning) return;
+      
+      const state = pongState;
+      ctx.fillStyle = currentTheme === 'light' ? '#ffffff' : '#0a0a1a';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      
+      ctx.setLineDash([10, 10]);
+      ctx.strokeStyle = currentTheme === 'light' ? '#e0e0e0' : '#333';
+      ctx.beginPath();
+      ctx.moveTo(300, 0);
+      ctx.lineTo(300, 400);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      
+      if (keys['w'] || keys['W']) state.paddle1.y -= state.paddleSpeed;
+      if (keys['s'] || keys['S']) state.paddle1.y += state.paddleSpeed;
+      
+      if (state.mode === '2p') {
+        if (keys['ArrowUp']) state.paddle2.y -= state.paddleSpeed;
+        if (keys['ArrowDown']) state.paddle2.y += state.paddleSpeed;
+      } else {
+        const targetY = state.ball.y - state.paddle2.height / 2;
+        const diff = targetY - state.paddle2.y;
+        if (Math.random() < state.aiReaction) {
+          if (Math.abs(diff) > 5) {
+            state.paddle2.y += Math.sign(diff) * Math.min(Math.abs(diff), state.aiSpeed);
+          }
+        }
+      }
+      
+      state.paddle1.y = Math.max(0, Math.min(canvas.height - state.paddle1.height, state.paddle1.y));
+      state.paddle2.y = Math.max(0, Math.min(canvas.height - state.paddle2.height, state.paddle2.y));
+      
+      state.ball.x += state.ball.vx;
+      state.ball.y += state.ball.vy;
+      
+      if (state.ball.y <= state.ball.radius || state.ball.y >= canvas.height - state.ball.radius) {
+        state.ball.vy *= -1;
+        state.ball.color = randomHSL();
+      }
+      
+      const p1 = state.paddle1;
+      const p2 = state.paddle2;
+      
+      if (state.ball.x - state.ball.radius <= p1.x + p1.width &&
+          state.ball.y >= p1.y && state.ball.y <= p1.y + p1.height &&
+          state.ball.vx < 0) {
+        state.ball.vx *= -1.1;
+        state.ball.vy += (state.ball.y - (p1.y + p1.height/2)) * 0.1;
+        state.ball.color = randomHSL();
+      }
+      
+      if (state.ball.x + state.ball.radius >= p2.x &&
+          state.ball.y >= p2.y && state.ball.y <= p2.y + p2.height &&
+          state.ball.vx > 0) {
+        state.ball.vx *= -1.1;
+        state.ball.vy += (state.ball.y - (p2.y + p2.height/2)) * 0.1;
+        state.ball.color = randomHSL();
+      }
+      
+      if (state.ball.x < 0) {
+        state.score2++;
+        resetBall(state, -1);
+      } else if (state.ball.x > canvas.width) {
+        state.score1++;
+        resetBall(state, 1);
+      }
+      
+      document.getElementById('game-score').textContent = `${state.score1} - ${state.score2}`;
+      
+      if (state.score1 >= state.winLimit || state.score2 >= state.winLimit) {
+        const winner = state.score1 >= state.winLimit ?
+        'Player 1' : (state.mode === '2p' ? 'Player 2' : 'AI');
+        const score = Math.max(state.score1, state.score2);
+        globalGameOver('pong', score, `${winner} wins!`);
+        return;
+      }
+      
+      drawGlowRect(p1.x, p1.y, p1.width, p1.height, p1.color);
+      drawGlowRect(p2.x, p2.y, p2.width, p2.height, p2.color);
+      
+      ctx.shadowColor = state.ball.color;
+      ctx.shadowBlur = currentTheme === 'light' ? 0 : 20;
+      ctx.fillStyle = state.ball.color;
+      ctx.beginPath();
+      ctx.arc(state.ball.x, state.ball.y, state.ball.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      animationId = requestAnimationFrame(pongLoop);
+    }
+
+    function resetBall(state, direction) {
+      state.ball.x = 300;
+      state.ball.y = 200;
+      state.ball.vx = 5 * direction;
+      state.ball.vy = (Math.random() - 0.5) * 6;
+      state.ball.color = randomHSL();
+    }
+
+    function drawGlowRect(x, y, w, h, color) {
+      ctx.shadowColor = color;
+      ctx.shadowBlur = currentTheme === 'light' ? 0 : 15;
+      ctx.fillStyle = color;
+      ctx.fillRect(x, y, w, h);
+      ctx.shadowBlur = 0;
+    }
+
+    // ========== DINO GAME ==========
+    let dinoState = {};
+    function startJump() {
+      hideModal('jump');
+      setupCanvas(800, 300);
+      currentGame = 'jump';
+      
+      canvas.style.borderColor = '#4ade80';
+      const speedMult = [0.8, 1, 1.3][parseInt(document.getElementById('jump-speed').value) - 1];
+      
+      dinoState = {
+        dino: { x: 50, y: 200, width: 50, height: 50, vy: 0, isJumping: false, jumpsLeft: 2, color: '#4ade80', legStep: 0, animCounter: 0 },
+        obstacles: [],
+        score: 0,
+        gameSpeed: 8 * speedMult,
+        gravity: 0.6,
+        jumpForce: -15,
+        frameCount: 0,
+        spawnRate: 120,
+        clusterCooldown: 0
+      };
+      document.getElementById('game-score').textContent = 'Score: 0';
+      document.getElementById('game-info').textContent = 'Avoid obstacles!';
+      document.getElementById('game-controls').textContent = 'SPACE or ↑ to jump';
+      
+      gameRunning = true;
+      dinoLoop();
+    }
+
+    function dinoLoop() {
+      if (!gameRunning) return;
+      
+      const state = dinoState;
+      const dino = state.dino;
+      state.frameCount++;
+
+      dino.animCounter++;
+      if (dino.animCounter > 6) {
+        dino.legStep = dino.legStep === 0 ? 1 : 0;
+        dino.animCounter = 0;
+      }
+      
+      ctx.fillStyle = currentTheme === 'light' ? '#ffffff' : '#0a0a1a';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      
+      ctx.strokeStyle = '#4ade80';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, 250);
+      ctx.lineTo(canvas.width, 250);
+      ctx.stroke();
+      
+      ctx.strokeStyle = currentTheme === 'light' ? '#a3e6b5' : '#2d5a2d';
+      ctx.lineWidth = 1;
+      for (let i = 0; i < canvas.width; i += 30) {
+        ctx.beginPath();
+        ctx.moveTo(i, 255);
+        ctx.lineTo(i + 15, 255);
+        ctx.stroke();
+      }
+      
+      if ((keys[' '] || keys['ArrowUp'] || keys['w'] || keys['W']) && dino.jumpsLeft > 0) {
+        dino.vy = state.jumpForce;
+        dino.jumpsLeft--;
+        dino.isJumping = true;
+      }
+      
+      dino.vy += state.gravity;
+      dino.y += dino.vy;
+      
+      if (dino.y + dino.height >= 250) {
+        dino.y = 250 - dino.height;
+        dino.vy = 0;
+        dino.isJumping = false;
+        dino.jumpsLeft = 2; 
+      }
+      
+      if (state.frameCount % Math.max(60, Math.floor(state.spawnRate)) === 0) {
+        const rand = Math.random();
+        let type = rand < 0.5 ? 'cactus' : 'bird';
+        let cactusType = type === 'cactus' ? (Math.random() < 0.6 ? 'single' : (Math.random() < 0.6 ? 'double' : 'triple')) : null;
+        
+        state.obstacles.push({
+          type: type,
+          cactusType: cactusType,
+          x: canvas.width,
+          y: type === 'bird' ? 180 : 190,
+          width: type === 'bird' ? 40 : (cactusType === 'single' ? 30 : (cactusType === 'double' ? 60 : 90)),
+          height: type === 'bird' ? 30 : 80,
+          color: '#f87171',
+          vx: -state.gameSpeed
+        });
+      }
+      
+      for (let obs of state.obstacles) {
+        obs.x += obs.vx;
+      }
+      
+      for (let obs of state.obstacles) {
+        if (dino.x < obs.x + obs.width && dino.x + dino.width > obs.x &&
+            dino.y < obs.y + obs.height && dino.y + dino.height > obs.y) {
+          globalGameOver('jump', state.score, 'Hit an obstacle!');
+          return;
+        }
+      }
+      
+      state.obstacles = state.obstacles.filter(obs => {
+        if (obs.x + obs.width < 0) {
+          state.score += 5;
+          return false;
+        }
+        return true;
+      });
+      
+      if (state.frameCount % 500 === 0) {
+        state.gameSpeed += 0.5;
+        state.spawnRate = Math.max(50, state.spawnRate - 5);
+      }
+      
+      document.getElementById('game-score').textContent = `Score: ${state.score}`;
+      
+      ctx.shadowColor = dino.color;
+      ctx.shadowBlur = currentTheme === 'light' ? 0 : 15;
+      ctx.fillStyle = dino.color;
+
+      ctx.fillRect(dino.x + 20, dino.y, 30, 20);
+      ctx.fillRect(dino.x, dino.y + 15, 40, 25);
+      ctx.shadowBlur = 0;
+
+      ctx.fillStyle = dino.color;
+      if (dino.isJumping) {
+        ctx.fillRect(dino.x + 10, dino.y + 40, 8, 10);
+        ctx.fillRect(dino.x + 25, dino.y + 40, 8, 10);
+      } else {
+        if (dino.legStep === 0) {
+          ctx.fillRect(dino.x + 10, dino.y + 40, 8, 10); 
+          ctx.fillRect(dino.x + 25, dino.y + 36, 8, 6);  
+        } else {
+          ctx.fillRect(dino.x + 10, dino.y + 36, 8, 6);  
+          ctx.fillRect(dino.x + 25, dino.y + 40, 8, 10); 
+        }
+      }
+
+      ctx.fillStyle = currentTheme === 'light' ? '#ffffff' : '#0a0a1a';
+      ctx.fillRect(dino.x + 28, dino.y + 4, 6, 6);
+      ctx.fillRect(dino.x + 40, dino.y + 12, 10, 2);
+      
+      if (dino.jumpsLeft === 2) {
+        ctx.fillStyle = '#00ff00';
+      } else if (dino.jumpsLeft === 1) {
+        ctx.fillStyle = '#ffff00';
+      }
+      if (dino.jumpsLeft > 0) {
+        ctx.shadowColor = ctx.fillStyle;
+        ctx.shadowBlur = currentTheme === 'light' ? 0 : 10;
+        for (let i = 0; i < dino.jumpsLeft; i++) {
+          ctx.beginPath();
+          ctx.arc(dino.x + 15 + i * 15, dino.y - 15, 5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.shadowBlur = 0;
+      }
+      
+      for (let obs of state.obstacles) {
+        ctx.shadowColor = obs.color;
+        ctx.shadowBlur = currentTheme === 'light' ? 0 : 15;
+        ctx.fillStyle = obs.color;
+        
+        if (obs.type === 'cactus') {
+          if (obs.cactusType === 'single') {
+            ctx.fillRect(obs.x + 10, obs.y, 10, obs.height);
+            ctx.fillRect(obs.x + 5, obs.y + 15, 5, 10);
+            ctx.fillRect(obs.x + 25, obs.y + 15, 5, 10);
+            ctx.fillRect(obs.x + 5, obs.y + 30, 5, 10);
+            ctx.fillRect(obs.x + 25, obs.y + 30, 5, 10);
+          } else if (obs.cactusType === 'double') {
+            ctx.fillRect(obs.x + 5, obs.y, 8, obs.height);
+            ctx.fillRect(obs.x + 2, obs.y + 12, 4, 8);
+            ctx.fillRect(obs.x + 13, obs.y + 12, 4, 8);
+            ctx.fillRect(obs.x + 2, obs.y + 25, 4, 8);
+            ctx.fillRect(obs.x + 13, obs.y + 25, 4, 8);
+            ctx.fillRect(obs.x + 37, obs.y, 8, obs.height);
+            ctx.fillRect(obs.x + 34, obs.y + 12, 4, 8);
+            ctx.fillRect(obs.x + 45, obs.y + 12, 4, 8);
+            ctx.fillRect(obs.x + 34, obs.y + 25, 4, 8);
+            ctx.fillRect(obs.x + 45, obs.y + 25, 4, 8);
+          } else if (obs.cactusType === 'triple') {
+            ctx.fillRect(obs.x + 5, obs.y + 5, 8, obs.height - 5);
+            ctx.fillRect(obs.x + 2, obs.y + 15, 4, 8);
+            ctx.fillRect(obs.x + 13, obs.y + 15, 4, 8);
+            ctx.fillRect(obs.x + 37, obs.y, 8, obs.height);
+            ctx.fillRect(obs.x + 34, obs.y + 12, 4, 8);
+            ctx.fillRect(obs.x + 45, obs.y + 12, 4, 8);
+            ctx.fillRect(obs.x + 69, obs.y + 5, 8, obs.height - 5);
+            ctx.fillRect(obs.x + 66, obs.y + 15, 4, 8);
+            ctx.fillRect(obs.x + 77, obs.y + 15, 4, 8);
+          }
+        } else {
+          ctx.beginPath();
+          ctx.arc(obs.x + 20, obs.y + 15, 12, 0, Math.PI * 2);
+          ctx.fill();
+          const wingOffset = Math.sin(state.frameCount * 0.1) * 5;
+          ctx.beginPath();
+          ctx.ellipse(obs.x + 10, obs.y + 10 + wingOffset, 8, 4, -0.3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.ellipse(obs.x + 30, obs.y + 10 - wingOffset, 8, 4, 0.3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#000';
+          ctx.beginPath();
+          ctx.arc(obs.x + 24, obs.y + 12, 2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.shadowBlur = 0;
+      }
+      
+      animationId = requestAnimationFrame(dinoLoop);
+    }
+
+    // ========== DODGE GAME ==========
+    let dodgeState = {};
+    function startDodge() {
+      hideModal('dodge');
+      setupCanvas(500, 500);
+      currentGame = 'dodge';
+      canvas.style.borderColor = '#f87171';
+      const freqMult = [0.3, 0.5, 1, 1.5, 2.5][parseInt(document.getElementById('dodge-frequency').value) - 1];
+      const speedMult = [4, 7, 10][parseInt(document.getElementById('dodge-player-speed').value) - 1];
+      dodgeState = {
+        player: { x: 225, y: 450, width: 50, height: 50, color: randomHSL(), speed: speedMult },
+        hazards: [], score: 0, spawnRate: 60 / freqMult, frameCount: 0, hazardSpeed: 3
+      };
+      document.getElementById('game-score').textContent = 'Time: 0';
+      document.getElementById('game-info').textContent = 'SURVIVE!';
+      document.getElementById('game-controls').textContent = 'A/D or ← → to dodge';
+      
+      gameRunning = true;
+      dodgeLoop();
+    }
+
+    function dodgeLoop() {
+      if (!gameRunning) return;
+      const state = dodgeState;
+      const player = state.player;
+      state.frameCount++;
+      
+      ctx.fillStyle = currentTheme === 'light' ? '#ffffff' : '#0a0a1a';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      
+      if (keys['a'] || keys['A'] || keys['ArrowLeft']) player.x -= player.speed;
+      if (keys['d'] || keys['D'] || keys['ArrowRight']) player.x += player.speed;
+      player.x = Math.max(0, Math.min(canvas.width - player.width, player.x));
+      
+      if (state.frameCount % Math.floor(state.spawnRate) === 0) {
+        let hazard = { width: 30 + Math.random() * 30, height: 30 + Math.random() * 30, color: randomHSL() };
+        hazard.x = Math.random() * (canvas.width - hazard.width);
+        hazard.y = -hazard.height;
+        hazard.vx = 0;
+        hazard.vy = state.hazardSpeed + Math.random() * 2;
+        state.hazards.push(hazard);
+      }
+      
+      for (let hazard of state.hazards) {
+        hazard.x += hazard.vx;
+        hazard.y += hazard.vy;
+        
+        if (player.x < hazard.x + hazard.width && player.x + player.width > hazard.x &&
+            player.y < hazard.y + hazard.height && player.y + player.height > hazard.y) {
+          globalGameOver('dodge', state.score, 'WASTED!');
+          return;
+        }
+      }
+      
+      state.hazards = state.hazards.filter(h => h.y < canvas.height + 100);
+      if (state.frameCount % 300 === 0) {
+        state.spawnRate = Math.max(10, state.spawnRate - 2);
+        state.hazardSpeed += 0.2;
+      }
+      
+      state.score = Math.floor(state.frameCount / 60);
+      document.getElementById('game-score').textContent = `Time: ${state.score}s`;
+      
+      for (let hazard of state.hazards) {
+        ctx.shadowColor = hazard.color;
+        ctx.shadowBlur = currentTheme === 'light' ? 0 : 15;
+        ctx.fillStyle = hazard.color;
+        ctx.beginPath();
+        ctx.moveTo(hazard.x + hazard.width/2, hazard.y);
+        ctx.lineTo(hazard.x + hazard.width, hazard.y + hazard.height);
+        ctx.lineTo(hazard.x, hazard.y + hazard.height);
+        ctx.closePath();
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+      
+      ctx.shadowColor = player.color;
+      ctx.shadowBlur = currentTheme === 'light' ? 0 : 25;
+      ctx.fillStyle = player.color;
+      ctx.beginPath();
+      ctx.arc(player.x + player.width/2, player.y + player.height/2, player.width/2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      
+      ctx.fillStyle = '#000';
+      ctx.beginPath();
+      ctx.arc(player.x + 15, player.y + 18, 5, 0, Math.PI * 2);
+      ctx.arc(player.x + 35, player.y + 18, 5, 0, Math.PI * 2);
+      ctx.fill();
+      
+      animationId = requestAnimationFrame(dodgeLoop);
+    }
+
+    // ========== DROP GAME ==========
+    let dropState = {};
+    function startDrop() {
+      hideModal('drop');
+      setupCanvas(400, 600);
+      currentGame = 'drop';
+      canvas.style.borderColor = '#facc15';
+      const speedMult = [2, 4, 6][parseInt(document.getElementById('drop-speed').value) - 1];
+      dropState = {
+        blocks: [{ x: 150, y: 550, width: 100, height: 30, color: randomHSL() }],
+        currentBlock: null, score: 0, direction: 1, speed: speedMult, gamePhase: 'moving'
+      };
+      spawnDropBlock();
+      document.getElementById('game-score').textContent = 'Blocks: 0';
+      document.getElementById('game-info').textContent = 'Stack!';
+      document.getElementById('game-controls').textContent = 'SPACE or Click to drop block';
+      gameRunning = true;
+      dropLoop();
+    }
+
+    function spawnDropBlock() {
+      const lastBlock = dropState.blocks[dropState.blocks.length - 1];
+      dropState.currentBlock = {
+        x: 0, y: lastBlock.y - 40, width: lastBlock.width, height: 30, color: randomHSL()
+      };
+      dropState.direction = 1;
+      dropState.gamePhase = 'moving';
+    }
+
+    function dropBlock() {
+      if (dropState.gamePhase !== 'moving' || !dropState.currentBlock) return;
+      dropState.gamePhase = 'dropping';
+      const current = dropState.currentBlock;
+      const last = dropState.blocks[dropState.blocks.length - 1];
+      const overlapLeft = Math.max(current.x, last.x);
+      const overlapRight = Math.min(current.x + current.width, last.x + last.width);
+      const overlapWidth = overlapRight - overlapLeft;
+      if (overlapWidth <= 0) {
+        globalGameOver('drop', dropState.score, 'Missed completely!');
+        return;
+      }
+      
+      const landedBlock = { x: overlapLeft, y: current.y, width: overlapWidth, height: current.height, color: current.color };
+      dropState.blocks.push(landedBlock);
+      dropState.score++;
+      document.getElementById('game-score').textContent = `Blocks: ${dropState.score}`;
+      
+      if (overlapWidth < 10) {
+        globalGameOver('drop', dropState.score, 'Tower collapsed!');
+        return;
+      }
+      
+      if (dropState.blocks.length > 12) {
+        for (let block of dropState.blocks) block.y += 40;
+        dropState.blocks = dropState.blocks.filter(b => b.y < 650);
+      }
+      setTimeout(() => { if (gameRunning) spawnDropBlock(); }, 200);
+    }
+
+    function dropLoop() {
+      if (!gameRunning) return;
+      const state = dropState;
+      ctx.fillStyle = currentTheme === 'light' ? '#ffffff' : '#0a0a1a';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      
+      ctx.strokeStyle = currentTheme === 'light' ? '#eee' : '#222';
+      for (let i = 0; i < canvas.width; i += 50) {
+        ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, canvas.height); ctx.stroke();
+      }
+      
+      if (state.currentBlock && state.gamePhase === 'moving') {
+        state.currentBlock.x += state.speed * state.direction;
+        if (state.currentBlock.x <= 0) state.direction = 1;
+        else if (state.currentBlock.x + state.currentBlock.width >= canvas.width) state.direction = -1;
+      }
+      
+      for (let block of state.blocks) drawGlowRect(block.x, block.y, block.width, block.height, block.color);
+      
+      if (state.currentBlock) {
+        ctx.shadowColor = state.currentBlock.color;
+        ctx.shadowBlur = currentTheme === 'light' ? 0 : 20;
+        ctx.fillStyle = state.currentBlock.color;
+        ctx.fillRect(state.currentBlock.x, state.currentBlock.y, state.currentBlock.width, state.currentBlock.height);
+        ctx.shadowBlur = 0;
+        
+        ctx.strokeStyle = currentTheme === 'light' ? 'rgba(0,0,0,0.2)' : 'rgba(255, 255, 255, 0.3)';
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.moveTo(state.currentBlock.x, state.currentBlock.y + state.currentBlock.height);
+        ctx.lineTo(state.currentBlock.x, canvas.height);
+        ctx.moveTo(state.currentBlock.x + state.currentBlock.width, state.currentBlock.y + state.currentBlock.height);
+        ctx.lineTo(state.currentBlock.x + state.currentBlock.width, canvas.height);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      
+      animationId = requestAnimationFrame(dropLoop);
+    }
+
+    // ========== BLOCKS GAME ==========
+    let blocksState = {};
+    function startBlocks() {
+      hideModal('blocks');
+      setupCanvas(600, 500);
+      currentGame = 'blocks';
+      canvas.style.borderColor = '#3b82f6';
+      const difficulty = parseInt(document.getElementById('blocks-difficulty').value);
+      const diffMult = [0.8, 1, 1.3][difficulty - 1];
+      blocksState = {
+        level: 1,
+        paddle: { x: 250, y: 450, width: 100, height: 15, color: '#3b82f6', speed: 8 },
+        ball: { x: 300, y: 420, vx: 4, vy: -5, radius: 8, color: '#3b82f6' },
+        blocks: [], score: 0, blocksRemaining: 0,
+        ballSpeed: 6 * diffMult, gameSpeed: diffMult, totalScore: 0, baseDifficulty: difficulty
+      };
+      generateBlocksForLevel();
+      document.getElementById('game-info').textContent = `Level: ${blocksState.level}`;
+      gameRunning = true;
+      blocksLoop();
+    }
+
+    function generateBlocksForLevel() {
+      const state = blocksState;
+      const level = state.level;
+      let cols = Math.min(6 + (level >= 3 ? 2 : 0) + (level >= 5 ? 2 : 0), 10);
+      let rows = Math.min(4 + (level >= 2 ? 1 : 0) + (level >= 4 ? 1 : 0), 8);
+      
+      const blocks = [];
+      const blockWidth = 500 / cols;
+      const blockHeight = 25;
+      const paddingX = 5, paddingY = 10;
+      const startX = (600 - (cols * blockWidth + (cols - 1) * paddingX)) / 2;
+      const startY = 20;
+      
+      for (let row = 0; row < rows; row++) {
+        for (let col = 0; col < cols; col++) {
+          blocks.push({
+            x: startX + col * (blockWidth + paddingX),
+            y: startY + row * (blockHeight + paddingY),
+            width: blockWidth, height: blockHeight, color: randomHSL(), active: true
+          });
+        }
+      }
+      
+      state.blocks = blocks;
+      state.blocksRemaining = blocks.length;
+      state.score = 0;
+      
+      const speedIncrease = 1 + (level - 1) * 0.3;
+      state.ballSpeed = 6 * state.gameSpeed * speedIncrease;
+      state.ball.vx = (state.ball.vx > 0 ? 1 : -1) * 4 * speedIncrease;
+      state.ball.vy = (state.ball.vy > 0 ? 1 : -1) * 5 * speedIncrease;
+      document.getElementById('game-score').textContent = `Level: ${state.level} | Blocks: ${state.blocksRemaining}`;
+    }
+
+    function nextLevel() {
+      blocksState.level++;
+      blocksState.paddle.x = 250;
+      blocksState.ball.x = 300;
+      blocksState.ball.y = 420;
+      generateBlocksForLevel();
+    }
+
+    function blocksLoop() {
+      if (!gameRunning) return;
+      const state = blocksState;
+      const paddle = state.paddle;
+      const ball = state.ball;
+      
+      ctx.fillStyle = currentTheme === 'light' ? '#ffffff' : '#0a0a1a';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      
+      if (keys['a'] || keys['A'] || keys['ArrowLeft']) paddle.x -= paddle.speed;
+      if (keys['d'] || keys['D'] || keys['ArrowRight']) paddle.x += paddle.speed;
+      paddle.x = Math.max(0, Math.min(canvas.width - paddle.width, paddle.x));
+      
+      ball.x += ball.vx;
+      ball.y += ball.vy;
+      
+      if (ball.x - ball.radius <= 0 || ball.x + ball.radius >= canvas.width) {
+        ball.vx *= -1; ball.color = randomHSL();
+      }
+      if (ball.y - ball.radius <= 0) {
+        ball.vy *= -1; ball.color = randomHSL();
+      }
+      
+      if (ball.y + ball.radius >= paddle.y && ball.y - ball.radius <= paddle.y + paddle.height &&
+          ball.x >= paddle.x && ball.x <= paddle.x + paddle.width && ball.vy > 0) {
+        ball.vy *= -1;
+        ball.vy -= 1; 
+        const hitPos = (ball.x - paddle.x) / paddle.width;
+        ball.vx = (hitPos - 0.5) * 8;
+        ball.color = randomHSL();
+      }
+      
+      for (let block of state.blocks) {
+        if (!block.active) continue;
+        if (ball.x > block.x && ball.x < block.x + block.width &&
+            ball.y > block.y && ball.y < block.y + block.height) {
+          
+          const overlapLeft = ball.x - (block.x + block.width);
+          const overlapRight = (block.x) - ball.x;
+          const overlapTop = ball.y - (block.y + block.height);
+          const overlapBottom = (block.y) - ball.y;
+          const minOverlap = Math.min(Math.abs(overlapLeft), Math.abs(overlapRight), Math.abs(overlapTop), Math.abs(overlapBottom));
+          
+          if (Math.abs(overlapLeft) === minOverlap || Math.abs(overlapRight) === minOverlap) ball.vx *= -1;
+          else ball.vy *= -1;
+          
+          block.active = false;
+          state.blocksRemaining--;
+          state.score += 10;
+          ball.color = randomHSL();
+        }
+      }
+      
+      if (ball.y > canvas.height) {
+        globalGameOver('blocks', state.totalScore + state.score, `Failed at Level ${state.level}`);
+        return;
+      }
+      
+      if (state.blocksRemaining === 0) {
+        state.totalScore += state.score;
+        setTimeout(() => { if (gameRunning && currentGame === 'blocks') nextLevel(); }, 500);
+        return;
+      }
+      
+      document.getElementById('game-score').textContent = `Lvl: ${state.level} | Blocks: ${state.blocksRemaining} | Score: ${state.totalScore + state.score}`;
+      
+      for (let block of state.blocks) {
+        if (!block.active) continue;
+        ctx.shadowColor = block.color;
+        ctx.shadowBlur = currentTheme === 'light' ? 0 : 15;
+        ctx.fillStyle = block.color;
+        ctx.fillRect(block.x, block.y, block.width, block.height);
+        ctx.shadowBlur = 0;
+      }
+      
+      ctx.shadowColor = paddle.color;
+      ctx.shadowBlur = currentTheme === 'light' ? 0 : 15;
+      ctx.fillStyle = paddle.color;
+      ctx.fillRect(paddle.x, paddle.y, paddle.width, paddle.height);
+      
+      ctx.shadowColor = ball.color;
+      ctx.shadowBlur = currentTheme === 'light' ? 0 : 20;
+      ctx.fillStyle = ball.color;
+      ctx.beginPath();
+      ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      
+      animationId = requestAnimationFrame(blocksLoop);
+    }
+
+    // ========== FRUIT MERGE GAME ==========
+    const FRUITS = [
+      { r: 15, color: '#ff0000', emoji: '🍒' },
+      { r: 25, color: '#ff4444', emoji: '🍓' },
+      { r: 35, color: '#9933cc', emoji: '🍇' },
+      { r: 45, color: '#ffcc00', emoji: '🍋' },
+      { r: 55, color: '#ff8800', emoji: '🍊' },
+      { r: 65, color: '#ff3333', emoji: '🍎' },
+      { r: 75, color: '#ff99aa', emoji: '🍑' },
+      { r: 85, color: '#663300', emoji: '🥥' },
+      { r: 100, color: '#aaff00', emoji: '🍈' },
+      { r: 120, color: '#00cc00', emoji: '🍉' }
+    ];
+
+    let mergeState = {};
+
+    function startMerge() {
+      hideModal('merge');
+      setupCanvas(400, 600);
+      currentGame = 'merge';
+      canvas.style.borderColor = '#ff66b2';
+      
+      // Show the Evolution Wheel
+      document.getElementById('evolution-wheel').classList.remove('hidden');
+      document.getElementById('evolution-wheel').classList.add('flex');
+      
+      mergeState = {
+        fruits: [],
+        nextLevel: Math.floor(Math.random() * 4),
+        score: 0,
+        canDrop: true,
+        dropperX: 200,
+        gravity: 0.5,
+        bounce: 0.3
+      };
+      
+      document.getElementById('game-score').textContent = 'Score: 0';
+      document.getElementById('game-info').textContent = 'Match Fruits!';
+      document.getElementById('game-controls').textContent = 'A/D or Mouse to Move, SPACE/Click to Drop';
+      
+      gameRunning = true;
+      mergeLoop();
+    }
+
+    function dropMergeFruit() {
+      if (!mergeState.canDrop) return;
+      
+      mergeState.fruits.push({
+        x: mergeState.dropperX,
+        y: 40,
+        vx: 0,
+        vy: 0,
+        level: mergeState.nextLevel,
+        r: FRUITS[mergeState.nextLevel].r,
+        merged: false
+      });
+      
+      mergeState.canDrop = false;
+      setTimeout(() => {
+        if (gameRunning && currentGame === 'merge') {
+          mergeState.nextLevel = Math.floor(Math.random() * 4);
+          mergeState.canDrop = true;
+        }
+      }, 800);
+    }
+
+    function updateMergePhysics() {
+      const state = mergeState;
+      
+      // Sub-stepping for stability
+      for (let step = 0; step < 3; step++) {
+        let fruits = state.fruits;
+        let newFruits = []; // Safe buffer to prevent mid-loop index explosions
+        
+        for (let i = 0; i < fruits.length; i++) {
+          let f1 = fruits[i];
+          if (f1.merged) continue;
+          
+          f1.vy += state.gravity / 3; 
+          
+          // Clamp velocities to prevent physics explosions and disappearing offscreen
+          f1.vx = Math.max(-25, Math.min(25, f1.vx));
+          f1.vy = Math.max(-25, Math.min(25, f1.vy));
+          
+          f1.x += f1.vx / 3;
+          f1.y += f1.vy / 3;
+
+          // Wall collision
+          if (f1.x - f1.r < 0) { f1.x = f1.r; f1.vx *= -state.bounce; }
+          if (f1.x + f1.r > canvas.width) { f1.x = canvas.width - f1.r; f1.vx *= -state.bounce; }
+          if (f1.y + f1.r > canvas.height) { f1.y = canvas.height - f1.r; f1.vy *= -state.bounce; f1.vx *= 0.95; } 
+
+          // Ceiling bounds - if a fruit is catapulted, keep it from launching infinitely into the sky
+          if (f1.y < -500) { f1.y = -500; f1.vy = 0; }
+
+          // Fruit Collisions
+          for (let j = i + 1; j < fruits.length; j++) {
+            let f2 = fruits[j];
+            if (f1.merged || f2.merged) continue;
+            
+            let dx = f2.x - f1.x;
+            let dy = f2.y - f1.y;
+            let dist = Math.sqrt(dx * dx + dy * dy);
+            let minDist = f1.r + f2.r;
+
+            if (dist < minDist) {
+              // Merge condition
+              if (f1.level === f2.level && f1.level < FRUITS.length - 1) {
+                f1.merged = true;
+                f2.merged = true;
+                
+                // Buffer the new fruit to be added AFTER this substep
+                newFruits.push({
+                  x: (f1.x + f2.x) / 2,
+                  y: (f1.y + f2.y) / 2,
+                  vx: (f1.vx + f2.vx) * 0.5,
+                  vy: -3, 
+                  level: f1.level + 1,
+                  r: FRUITS[f1.level + 1].r,
+                  merged: false
+                });
+                
+                state.score += (f1.level + 1) * 10;
+                document.getElementById('game-score').textContent = `Score: ${state.score}`;
+                break; 
+              }
+
+              // Resolve penetration
+              if (dist === 0) { dx = 0.1; dy = 0.1; dist = Math.sqrt(0.02); } 
+              let overlap = minDist - dist;
+              let nx = dx / dist;
+              let ny = dy / dist;
+              
+              let m1 = f1.r * f1.r;
+              let m2 = f2.r * f2.r;
+              let mTotal = m1 + m2;
+              
+              // Separate them
+              f1.x -= nx * overlap * (m2 / mTotal);
+              f1.y -= ny * overlap * (m2 / mTotal);
+              f2.x += nx * overlap * (m1 / mTotal);
+              f2.y += ny * overlap * (m1 / mTotal);
+
+              // Velocity exchange
+              let dvx = f2.vx - f1.vx;
+              let dvy = f2.vy - f1.vy;
+              let impulse = nx * dvx + ny * dvy;
+              
+              if (impulse < 0) {
+                let e = 0.1; 
+                let jMag = -(1 + e) * impulse / (1/m1 + 1/m2);
+                f1.vx -= nx * jMag / m1;
+                f1.vy -= ny * jMag / m1;
+                f2.vx += nx * jMag / m2;
+                f2.vy += ny * jMag / m2;
+              }
+            }
+          }
+        }
+        
+        // Remove merged fruits and append the newly spawned fruits safely
+        state.fruits = state.fruits.filter(f => !f.merged).concat(newFruits);
+      }
+    }
+
+    function mergeLoop() {
+      if (!gameRunning) return;
+      
+      const state = mergeState;
+      
+      ctx.fillStyle = currentTheme === 'light' ? '#ffffff' : '#0a0a1a';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      
+      // Draw warning line
+      ctx.strokeStyle = currentTheme === 'light' ? 'rgba(255, 0, 0, 0.3)' : 'rgba(255, 0, 0, 0.5)';
+      ctx.setLineDash([10, 10]);
+      ctx.beginPath();
+      ctx.moveTo(0, 80);
+      ctx.lineTo(canvas.width, 80);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      
+      // Controls
+      if (keys['a'] || keys['A'] || keys['ArrowLeft']) state.dropperX -= 5;
+      if (keys['d'] || keys['D'] || keys['ArrowRight']) state.dropperX += 5;
+      
+      if (mouseX > 0 && mouseX < canvas.width) {
+        state.dropperX = mouseX;
+      }
+      
+      let nextR = FRUITS[state.nextLevel].r;
+      state.dropperX = Math.max(nextR, Math.min(canvas.width - nextR, state.dropperX));
+      
+      // Update Physics
+      updateMergePhysics();
+      
+      // Game Over Check: Are any settled fruits above the line?
+      for (let f of state.fruits) {
+        if (f.y - f.r < 80 && Math.abs(f.vy) < 0.5) {
+          globalGameOver('merge', state.score, "Overflow! The basket is full.");
+          return;
+        }
+      }
+
+      // Draw active fruits
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      for (let f of state.fruits) {
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = FRUITS[f.level].color;
+        
+        if (currentTheme !== 'light') {
+          ctx.shadowColor = FRUITS[f.level].color;
+          ctx.shadowBlur = 10;
+        }
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        
+        ctx.font = `${f.r * 1.2}px Arial`;
+        ctx.fillText(FRUITS[f.level].emoji, f.x, f.y + (f.r * 0.1));
+      }
+
+      // Draw Dropper
+      if (state.canDrop) {
+        ctx.globalAlpha = 0.5;
+        ctx.beginPath();
+        ctx.arc(state.dropperX, 40, FRUITS[state.nextLevel].r, 0, Math.PI * 2);
+        ctx.fillStyle = FRUITS[state.nextLevel].color;
+        ctx.fill();
+        ctx.font = `${FRUITS[state.nextLevel].r * 1.2}px Arial`;
+        ctx.fillText(FRUITS[state.nextLevel].emoji, state.dropperX, 40 + (FRUITS[state.nextLevel].r * 0.1));
+        
+        ctx.strokeStyle = currentTheme === 'light' ? '#ddd' : '#333';
+        ctx.beginPath();
+        ctx.moveTo(state.dropperX, 40 + FRUITS[state.nextLevel].r);
+        ctx.lineTo(state.dropperX, canvas.height);
+        ctx.stroke();
+        ctx.globalAlpha = 1.0;
+      }
+      
+      animationId = requestAnimationFrame(mergeLoop);
+    }
+
+    // ========== INPUT HANDLING ==========
+    document.addEventListener('keydown', (e) => {
+      keys[e.key] = true;
+      if (e.key === ' ') {
+        e.preventDefault();
+        if (currentGame === 'drop') dropBlock();
+        else if (currentGame === 'jump') {
+          const dino = dinoState.dino;
+          if (dino.jumpsLeft > 0) { dino.vy = dinoState.jumpForce; dino.jumpsLeft--; dino.isJumping = true; }
+        }
+        else if (currentGame === 'merge') dropMergeFruit();
+      }
+    });
+
+    document.addEventListener('keyup', (e) => {
+      keys[e.key] = false;
+    });
+
+    document.getElementById('gameCanvas')?.addEventListener('mousemove', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      mouseX = (e.clientX - rect.left) * scaleX;
+    });
+
+    document.getElementById('gameCanvas')?.addEventListener('click', () => {
+      if (currentGame === 'drop') dropBlock();
+      else if (currentGame === 'jump') {
+        const dino = dinoState.dino;
+        if (dino.jumpsLeft > 0) { dino.vy = dinoState.jumpForce; dino.jumpsLeft--; dino.isJumping = true; }
+      }
+      else if (currentGame === 'merge') dropMergeFruit();
+    });
+
+    // ========== INITIALIZATION ==========
+    updateHighScoreDisplay();
+    onConfigChange(config);
+
+    // ========== THEME SYSTEM ==========
+    function toggleTheme(theme) {
+      currentTheme = theme;
+      localStorage.setItem('neonArcade_theme', theme);
+      
+      if (theme === 'light') {
+        document.body.classList.add('light-mode');
+        document.getElementById('dark-mode-btn').className = 'arcade-btn text-gray-400 border-gray-600 px-3 py-1 rounded text-xs';
+        document.getElementById('light-mode-btn').className = 'arcade-btn text-yellow-400 border-yellow-400 px-3 py-1 rounded text-xs';
+      } else {
+        document.body.classList.remove('light-mode');
+        document.getElementById('dark-mode-btn').className = 'arcade-btn text-cyan-400 border-cyan-400 px-3 py-1 rounded text-xs';
+        document.getElementById('light-mode-btn').className = 'arcade-btn text-gray-400 border-gray-600 px-3 py-1 rounded text-xs';
+      }
+    }
+    
+    // Load saved theme
+    const savedTheme = localStorage.getItem('neonArcade_theme') || 'dark';
+    toggleTheme(savedTheme);
+  </script>
+ </body>
+</html>
+
+
